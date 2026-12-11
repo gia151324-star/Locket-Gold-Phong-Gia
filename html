@@ -1,0 +1,26 @@
+POST /captions/{username}: lưu lại toàn bộ danh sách caption riêng. JSON: own = mảng caption, mỗi caption có text (≤ 500 ký tự), tuỳ chọn id (để trống nếu caption mới), section (tên thư mục), colors (1–4 mã màu #RRGGBB để chuyển sắc), textColor (#RRGGBB), icon_type = emoji | sf_symbol | none kèm emoji hoặc sf_symbol, và background_image (lấy từ bước upload) cho caption động. Tối đa 100 caption/khách. Gửi mảng rỗng = gỡ hết caption riêng.
+POST /captions/{username}/reset: gỡ hết caption riêng, khách dùng lại caption mặc định của shop.
+POST /captions/{username}/upload: tải nền GIF/MP4/ảnh cho 1 caption động. JSON media_base64 (≤ 15MB) hoặc multipart trường file. Trả về url, dùng làm background_image khi gọi POST /captions/{username}.
+curl -X POST https://locketdvk.xyz/api/ctv/v1/captions/tenban \
+  -H "Authorization: Bearer dvk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"own":[{"text":"Chào buổi sáng","section":"Tâm trạng","colors":["#FF416C","#FF4B2B"],"textColor":"#FFFFFF","icon_type":"emoji","emoji":"☀️"}]}'
+{ "success": true, "message": "Đã lưu caption riêng cho @tenban.", "data": { "username": "tenban", "custom": true,
+  "shop": [ { "id": "s1", "text": "Caption mặc định của shop" } ],
+  "own": [ { "id": "cap_c4f9a2", "text": "Chào buổi sáng", "section": "Tâm trạng", "colors": ["#FF416C", "#FF4B2B"], "textColor": "#FFFFFF", "icon_type": "emoji", "emoji": "☀️" } ] } }
+Ví dụ PHP
+<?php
+$key = "dvk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"; // đặt trong file cấu hình trên máy chủ
+$ch = curl_init("https://locketdvk.xyz/api/ctv/v1/activate");
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 90, // kích hoạt có thể mất tới ~60 giây
+    CURLOPT_HTTPHEADER => ["Authorization: Bearer $key", "Content-Type: application/json"],
+    CURLOPT_POSTFIELDS => json_encode(["username" => "tenban", "plan" => "year", "request_id" => "DON-1001"]),
+]);
+$res = json_decode(curl_exec($ch), true);
+if (!empty($res["success"])) {
+    echo "Link cài: " . $res["data"]["install_url"];
+} else {
+    echo "Lỗi: " . ($res["error"] ??
